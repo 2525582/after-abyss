@@ -276,15 +276,35 @@ pre{white-space:pre-wrap;background:#0d1029;border:1px solid var(--line-soft);pa
 .login-day.claimed{border-color:#1d7a3a;color:var(--good)}
 .login-day .day-reward{display:block;color:var(--gold2);font-size:14px}
 .modal-btns{display:flex;gap:12px;flex-wrap:wrap}
-.overlay{position:fixed;inset:0;background:rgba(3,4,14,.94);z-index:70;display:flex;align-items:center;justify-content:center}
-.reveal-box{text-align:center;padding:20px}
-.reveal-title{font-size:30px;font-weight:900;letter-spacing:.24em}
-.reveal-sub{color:var(--sub);font-size:15px}
-.reveal-light{width:200px;height:200px;margin:22px auto;border-radius:50%;background:radial-gradient(circle,#fff,var(--gold) 35%,transparent 72%)}
-.reveal-light.UR{background:radial-gradient(circle,#fff,#ff5f9e 30%,#ffb347 55%,#4fe3f5 78%,transparent 92%)}
-.reveal-light.SSR{background:radial-gradient(circle,#fff,#ffd94d 40%,transparent 72%)}
-.reveal-light.SR{background:radial-gradient(circle,#fff,#a678ff 40%,transparent 72%)}
-.reveal-light.R{background:radial-gradient(circle,#fff,#5f9dff 40%,transparent 72%)}
+.overlay{position:fixed;inset:0;background:rgba(3,4,14,.96);z-index:70;display:flex;align-items:center;justify-content:center;overflow:auto}
+.summon-stage{text-align:center;padding:24px 16px;width:min(680px,96vw)}
+.summon-phase{font-size:26px;font-weight:900;letter-spacing:.3em;color:var(--text)}
+.summon-stars{margin:20px 0 6px;min-height:84px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.summon-stars .dia{font-size:clamp(38px,9vw,62px);line-height:1;opacity:.13;transform:scale(.6);color:#aab4dd;transition:opacity .25s ease,transform .25s ease}
+.summon-stars .dia.lit{opacity:1;transform:scale(1);animation:diaPop .38s ease}
+.summon-stars.rar-R .dia.lit{color:#7fb0ff;text-shadow:0 0 22px rgba(127,176,255,.95)}
+.summon-stars.rar-SR .dia.lit{color:#b794ff;text-shadow:0 0 22px rgba(183,148,255,.95)}
+.summon-stars.rar-SSR .dia.lit{color:#ffd94d;text-shadow:0 0 26px rgba(255,217,77,.95)}
+.summon-stars.rar-UR .dia.lit{color:#ffb347;text-shadow:0 0 26px rgba(255,179,71,.95)}
+.summon-stars.rar-UR .dia.lit:last-child{color:#ff5f9e;text-shadow:0 0 30px rgba(255,95,158,1)}
+@keyframes diaPop{0%{transform:scale(.4)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+.summon-rarity{min-height:1.9em;font-size:21px;font-weight:900;color:var(--gold2);letter-spacing:.08em}
+.summon-art-wrap{position:relative;margin:14px auto 0;width:min(430px,88vw);height:min(58vh,540px);min-height:340px;overflow:hidden;background:#05060f;border:3px solid var(--line);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.summon-art-wrap.art-R{border-color:#3f7fe0}.summon-art-wrap.art-SR{border-color:#8b5cf6}
+.summon-art-wrap.art-SSR{border-color:var(--gold)}.summon-art-wrap.art-UR{border-color:#ff5f9e}
+.summon-art-wrap img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:filter .5s ease,transform .5s ease}
+.summon-art-wrap.is-silhouette img{filter:brightness(0) contrast(1.15);transform:scale(1.04)}
+.summon-art-wrap.is-silhouette{background:radial-gradient(circle at 50% 38%,#2b3263 0%,#0a0d24 62%,#05060f 100%)}
+.summon-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.summon-flash.go{animation:summonFlash .45s ease}
+@keyframes summonFlash{0%{opacity:0}25%{opacity:.92}100%{opacity:0}}
+.summon-info{position:absolute;left:0;right:0;bottom:0;text-align:left;padding:38px 18px 16px;background:linear-gradient(180deg,transparent,rgba(4,5,16,.93) 42%);opacity:0;transition:opacity .35s ease}
+.summon-art-wrap.is-revealed .summon-info{opacity:1}
+.summon-info strong{display:block;font-size:30px;line-height:1.35;margin-top:6px}
+.summon-role{display:block;color:var(--sub);font-size:15px;font-weight:700}
+.summon-info .new-label{position:static;margin-left:8px;vertical-align:middle}
+.summon-count{margin-top:14px;color:var(--sub);font-size:15px;font-weight:800;min-height:1.7em}
+.summon-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 @media(max-width:560px){.hero-name{font-size:36px}.detail-name{font-size:32px}.gacha-faces img{width:84px;height:108px}.screen{padding:18px 14px 130px}}
 
 </style>
@@ -336,8 +356,30 @@ pre{white-space:pre-wrap;background:#0d1029;border:1px solid var(--line-soft);pa
   </div>
 </div>
 
-<!-- ================= ガチャ結果オーバーレイ ================= -->
-<div id="revealOverlay" class="overlay hidden"><div class="reveal-box"><p class="reveal-title">召喚中…</p><div class="reveal-light" id="revealLight"></div><p class="reveal-sub">光の色は、いちばん高いレアリティを表します</p></div></div>
+<!-- ================= ガチャ召喚演出オーバーレイ ================= -->
+<div id="revealOverlay" class="overlay hidden">
+  <div class="summon-stage" id="summonStage">
+    <p class="summon-phase" id="summonPhase">召喚中</p>
+    <div class="summon-stars" id="summonStars" aria-hidden="true"></div>
+    <p class="summon-rarity" id="summonRarityText"></p>
+    <div class="summon-art-wrap hidden" id="summonArtWrap">
+      <img id="summonImg" src="" alt="召喚されたキャラクター">
+      <div class="summon-flash" id="summonFlash"></div>
+      <div class="summon-info" id="summonInfo">
+        <span class="rarity" id="summonRarityBadge">SSR</span>
+        <span class="stars" id="summonCharStars"></span>
+        <span class="new-label hidden" id="summonNewLabel">NEW!</span>
+        <strong id="summonName"></strong>
+        <span class="summon-role" id="summonRole"></span>
+      </div>
+    </div>
+    <p class="summon-count" id="summonCount"></p>
+    <div class="summon-btns">
+      <button class="btn btn-gold hidden" id="summonNext">次へ</button>
+      <button class="btn btn-ghost" id="summonSkip">スキップして結果を見る</button>
+    </div>
+  </div>
+</div>
 
 <div id="mainWrap" class="hidden">
 <!-- ================= HUD ================= -->
@@ -889,10 +931,76 @@ function doPull(n){
    renderHistory(); updateHUD();
  };
  if(skip){finish();return;}
- var ov=document.getElementById("revealOverlay"); var light=document.getElementById("revealLight");
- light.className="reveal-light "+highest; ov.classList.remove("hidden");
- setTimeout(finish,1100);
+ /* ===== 召喚演出：星が並ぶ → 1人ずつシルエット→立ち絵 ===== */
+ var ov=document.getElementById("revealOverlay");
+ var phaseEl=document.getElementById("summonPhase");
+ var starsEl=document.getElementById("summonStars");
+ var rarTextEl=document.getElementById("summonRarityText");
+ var artWrap=document.getElementById("summonArtWrap");
+ var artImg=document.getElementById("summonImg");
+ var flashEl=document.getElementById("summonFlash");
+ var countEl=document.getElementById("summonCount");
+ var nextBtn=document.getElementById("summonNext");
+ var timers=[];
+ function later(fn,ms){timers.push(setTimeout(fn,ms));}
+ function stopTimers(){timers.forEach(function(t){clearTimeout(t);});timers=[];}
+ var ownedSeen={}; state.owned.forEach(function(id){ownedSeen[id]=true;});
+ var newFlags=results.map(function(c){var f=!ownedSeen[c.id];ownedSeen[c.id]=true;return f;});
+ var sIdx=0,sRevealed=false;
+ function showStars(){
+   phaseEl.textContent="召喚中";
+   artWrap.classList.add("hidden");
+   rarTextEl.textContent=""; countEl.textContent="";
+   nextBtn.classList.add("hidden");
+   var total=STARCOUNT[highest]||3;
+   starsEl.className="summon-stars rar-"+highest;
+   starsEl.innerHTML="";
+   var spans=[];
+   for(var i=0;i<total;i++){var sp=document.createElement("span");sp.className="dia";sp.textContent="⟡";starsEl.appendChild(sp);spans.push(sp);}
+   spans.forEach(function(sp,i){later(function(){sp.classList.add("lit");},260+i*380);});
+   later(function(){
+     var label={R:"3つ星 ― R",SR:"4つ星 ― SR",SSR:"5つ星 ― SSR確定",UR:"6つ星 ― UR確定"}[highest];
+     rarTextEl.textContent=label;
+   },260+total*380+220);
+   later(function(){startChar(0);},260+total*380+1150);
+ }
+ function startChar(i){
+   sIdx=i; sRevealed=false;
+   var c=results[i];
+   phaseEl.textContent="召喚中";
+   starsEl.className="summon-stars rar-"+c.rarity;
+   starsEl.innerHTML="";
+   var total=STARCOUNT[c.rarity]||3,spans=[];
+   for(var j=0;j<total;j++){var sp2=document.createElement("span");sp2.className="dia lit";sp2.textContent="⟡";starsEl.appendChild(sp2);spans.push(sp2);}
+   rarTextEl.textContent="";
+   document.getElementById("summonRarityBadge").className="rarity rarity-"+c.rarity;
+   document.getElementById("summonRarityBadge").textContent=c.rarity;
+   document.getElementById("summonCharStars").textContent=stars(c.rarity);
+   document.getElementById("summonNewLabel").classList.toggle("hidden",!newFlags[i]);
+   document.getElementById("summonName").textContent=c.name;
+   document.getElementById("summonRole").textContent=c.en+" ／ "+c.element+" ／ "+c.group;
+   artImg.src=c.img;
+   artWrap.className="summon-art-wrap art-"+c.rarity+" is-silhouette";
+   artWrap.classList.remove("hidden");
+   countEl.textContent=(i+1)+" / "+results.length+" 人目";
+   nextBtn.classList.add("hidden");
+   later(revealChar,1000);
+ }
+ function revealChar(){
+   if(sRevealed)return; sRevealed=true;
+   flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go");
+   artWrap.classList.remove("is-silhouette"); artWrap.classList.add("is-revealed");
+   var c=results[sIdx];
+   rarTextEl.textContent=c.rarity+" ― "+c.name;
+   nextBtn.textContent=(sIdx>=results.length-1)?"結果を見る":"次へ";
+   nextBtn.classList.remove("hidden");
+ }
+ summonSkipFn=function(){stopTimers();finish();};
+ summonNextFn=function(){if(!sRevealed){stopTimers();revealChar();return;} stopTimers(); if(sIdx>=results.length-1){finish();}else{startChar(sIdx+1);}};
+ ov.classList.remove("hidden");
+ showStars();
 }
+var summonSkipFn=null,summonNextFn=null;
 /* ===== ログインボーナス ===== */
 var LOGIN_REWARDS=[{d:1,gems:300,coins:0},{d:2,gems:0,coins:300},{d:3,gems:500,coins:0},{d:4,gems:0,coins:500},{d:5,gems:500,coins:0},{d:6,gems:0,coins:800},{d:7,gems:1500,coins:0}];
 function renderLogin(){
@@ -939,6 +1047,9 @@ document.addEventListener("DOMContentLoaded",function(){
  document.querySelectorAll("#rarityFilters .tab").forEach(function(t){t.onclick=function(){document.querySelectorAll("#rarityFilters .tab").forEach(function(x){x.classList.remove("active")});t.classList.add("active");currentRarity=t.getAttribute("data-rarity");renderChars();};});
  document.getElementById("btnPull1").onclick=function(){doPull(1);};
  document.getElementById("btnPull10").onclick=function(){doPull(10);};
+ document.getElementById("summonSkip").onclick=function(){if(summonSkipFn)summonSkipFn();};
+ document.getElementById("summonNext").onclick=function(){if(summonNextFn)summonNextFn();};
+ document.getElementById("summonArtWrap").onclick=function(){if(summonNextFn)summonNextFn();};
  document.getElementById("btnRefill").onclick=function(){state.gems+=3000;save();document.getElementById("gachaMsg").textContent="ジェムを3000個、無料で補充しました。";};
  document.getElementById("btnCloseResult").onclick=function(){document.getElementById("gachaResult").innerHTML="";document.getElementById("btnCloseResult").classList.add("hidden");};
  document.getElementById("btnFeaturedNext").onclick=function(){setFeatured(state.featuredIdx+1);};
