@@ -323,6 +323,10 @@ pre{white-space:pre-wrap;background:#0d1029;border:1px solid var(--line-soft);pa
 .summon-art-wrap img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:filter .5s ease,transform .5s ease}
 .summon-art-wrap.is-silhouette img{filter:brightness(0) contrast(1.15);transform:scale(1.04)}
 .summon-art-wrap.is-silhouette{background:radial-gradient(circle at 50% 38%,#2b3263 0%,#0a0d24 62%,#05060f 100%)}
+.summon-art-wrap.is-silhouette::before{content:"";position:absolute;inset:0;background:rgba(2,3,10,.88);z-index:1}
+.summon-unknown{z-index:3}
+.summon-flash{z-index:4}
+.summon-info{z-index:3}
 .summon-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .summon-flash.go{animation:summonFlash .45s ease}
 @keyframes summonFlash{0%{opacity:0}25%{opacity:.92}100%{opacity:0}}
@@ -1032,7 +1036,7 @@ function doPull(n){
    artWrap.classList.remove("hidden");
    countEl.textContent=(i+1)+" / "+results.length+" 人目";
    nextBtn.classList.add("hidden");
-   later(revealChar,1500);
+   later(revealChar,2200);
  }
  function revealChar(){
    if(sRevealed)return; sRevealed=true;
