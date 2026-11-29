@@ -279,6 +279,34 @@ pre{white-space:pre-wrap;background:#0d1029;border:1px solid var(--line-soft);pa
 .overlay{position:fixed;inset:0;background:rgba(3,4,14,.96);z-index:70;display:flex;align-items:center;justify-content:center;overflow:auto}
 .summon-stage{text-align:center;padding:24px 16px;width:min(680px,96vw)}
 .summon-phase{font-size:26px;font-weight:900;letter-spacing:.3em;color:var(--text)}
+.summon-vortex{position:relative;width:min(400px,84vw);height:min(400px,84vw);margin:18px auto 4px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%,#0e2a4a 0%,#081a33 46%,#030711 78%)}
+.vortex-swirl{position:absolute;inset:-22%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(90,160,255,.0) 0deg 14deg,rgba(90,160,255,.34) 20deg 30deg,rgba(10,30,70,.0) 38deg 52deg);animation:vortexSpin 2.6s linear infinite}
+.summon-vortex.rar-SR .vortex-swirl{background:repeating-conic-gradient(from 0deg,rgba(167,120,255,.0) 0deg 14deg,rgba(167,120,255,.4) 20deg 30deg,rgba(30,10,70,.0) 38deg 52deg)}
+.summon-vortex.rar-SSR .vortex-swirl{background:repeating-conic-gradient(from 0deg,rgba(255,205,80,.0) 0deg 14deg,rgba(255,205,80,.42) 20deg 30deg,rgba(70,45,5,.0) 38deg 52deg)}
+.summon-vortex.rar-UR .vortex-swirl{background:repeating-conic-gradient(from 0deg,rgba(255,95,158,.0) 0deg 12deg,rgba(255,179,71,.45) 18deg 27deg,rgba(79,227,245,.35) 34deg 44deg,rgba(20,10,60,.0) 50deg 60deg)}
+@keyframes vortexSpin{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1.06)}}
+.vortex-swirl::after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#eaf6ff 0%,rgba(160,210,255,.55) 34%,transparent 70%)}
+.summon-vortex.rar-SSR .vortex-swirl::after{background:radial-gradient(circle,#fffbe8 0%,rgba(255,215,110,.65) 34%,transparent 70%)}
+.summon-vortex .streak{position:absolute;left:50%;top:112%;width:3px;height:62%;border-radius:2px;background:linear-gradient(180deg,transparent,#dff2ff 55%,#fff);transform-origin:top center;opacity:0;animation:streakFly 1s ease-in infinite}
+.summon-vortex.rar-SSR .streak,.summon-vortex.rar-UR .streak{background:linear-gradient(180deg,transparent,#ffe9a8 55%,#fff)}
+.summon-vortex .st1{transform:rotate(24deg);animation-delay:.05s}
+.summon-vortex .st2{transform:rotate(-18deg);animation-delay:.28s}
+.summon-vortex .st3{transform:rotate(8deg);animation-delay:.5s}
+.summon-vortex .st4{transform:rotate(-34deg);animation-delay:.72s}
+.summon-vortex .st5{transform:rotate(38deg);animation-delay:.94s}
+@keyframes streakFly{0%{opacity:0;top:112%}18%{opacity:1}62%{opacity:1}100%{opacity:0;top:-46%}}
+.vortex-burst{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,225,150,.85) 30%,rgba(255,190,80,.35) 55%,transparent 74%);opacity:0;transform:scale(.3);pointer-events:none}
+.summon-vortex.burst .vortex-burst{animation:vortexBurst .65s ease-out forwards}
+@keyframes vortexBurst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.summon-starzone{position:relative;width:min(620px,94vw);margin:26px auto 2px;padding:10px 0 2px}
+.summon-wave{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);width:100%;height:84px;overflow:visible}
+.summon-wave polyline{fill:none;stroke:#8fb8ff;stroke-width:2.5;filter:drop-shadow(0 0 7px rgba(143,184,255,.9))}
+.summon-starzone.rar-SR .summon-wave polyline{stroke:#b794ff;filter:drop-shadow(0 0 7px rgba(183,148,255,.9))}
+.summon-starzone.rar-SSR .summon-wave polyline{stroke:#ffd94d;filter:drop-shadow(0 0 8px rgba(255,217,77,.95))}
+.summon-starzone.rar-UR .summon-wave polyline{stroke:#ffb347;filter:drop-shadow(0 0 8px rgba(255,150,90,.95))}
+.summon-starzone .summon-stars{position:relative;margin:0;min-height:84px}
+.summon-unknown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;letter-spacing:.28em;color:rgba(230,238,255,.92);text-shadow:0 2px 18px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.summon-art-wrap.is-silhouette .summon-unknown{opacity:1}
 .summon-stars{margin:20px 0 6px;min-height:84px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 .summon-stars .dia{font-size:clamp(38px,9vw,62px);line-height:1;opacity:.13;transform:scale(.6);color:#aab4dd;transition:opacity .25s ease,transform .25s ease}
 .summon-stars .dia.lit{opacity:1;transform:scale(1);animation:diaPop .38s ease}
@@ -360,10 +388,19 @@ pre{white-space:pre-wrap;background:#0d1029;border:1px solid var(--line-soft);pa
 <div id="revealOverlay" class="overlay hidden">
   <div class="summon-stage" id="summonStage">
     <p class="summon-phase" id="summonPhase">召喚中</p>
-    <div class="summon-stars" id="summonStars" aria-hidden="true"></div>
+    <div class="summon-vortex hidden" id="summonVortex">
+      <div class="vortex-swirl"></div>
+      <span class="streak st1"></span><span class="streak st2"></span><span class="streak st3"></span><span class="streak st4"></span><span class="streak st5"></span>
+      <div class="vortex-burst"></div>
+    </div>
+    <div class="summon-starzone hidden" id="summonStarzone">
+      <svg class="summon-wave" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,40 55,40 72,40 88,16 104,64 120,40 175,40 193,6 211,74 229,40 292,40 308,20 324,60 340,40 408,40 424,12 440,68 456,40 512,40 530,26 546,54 562,40 600,40"/></svg>
+      <div class="summon-stars" id="summonStars" aria-hidden="true"></div>
+    </div>
     <p class="summon-rarity" id="summonRarityText"></p>
     <div class="summon-art-wrap hidden" id="summonArtWrap">
       <img id="summonImg" src="" alt="召喚されたキャラクター">
+      <span class="summon-unknown" id="summonUnknown">？？？</span>
       <div class="summon-flash" id="summonFlash"></div>
       <div class="summon-info" id="summonInfo">
         <span class="rarity" id="summonRarityBadge">SSR</span>
@@ -947,11 +984,20 @@ function doPull(n){
  var ownedSeen={}; state.owned.forEach(function(id){ownedSeen[id]=true;});
  var newFlags=results.map(function(c){var f=!ownedSeen[c.id];ownedSeen[c.id]=true;return f;});
  var sIdx=0,sRevealed=false;
- function showStars(){
+ var vortexEl=document.getElementById("summonVortex");
+ var starzoneEl=document.getElementById("summonStarzone");
+ function showOpening(){
    phaseEl.textContent="召喚中";
    artWrap.classList.add("hidden");
+   starzoneEl.classList.add("hidden");
    rarTextEl.textContent=""; countEl.textContent="";
    nextBtn.classList.add("hidden");
+   vortexEl.className="summon-vortex rar-"+highest;
+   later(function(){vortexEl.classList.add("burst");},1750);
+   later(function(){vortexEl.classList.add("hidden");showWaveStars();},2400);
+ }
+ function showWaveStars(){
+   starzoneEl.className="summon-starzone rar-"+highest;
    var total=STARCOUNT[highest]||3;
    starsEl.className="summon-stars rar-"+highest;
    starsEl.innerHTML="";
@@ -968,6 +1014,7 @@ function doPull(n){
    sIdx=i; sRevealed=false;
    var c=results[i];
    phaseEl.textContent="召喚中";
+   starzoneEl.className="summon-starzone rar-"+c.rarity;
    starsEl.className="summon-stars rar-"+c.rarity;
    starsEl.innerHTML="";
    var total=STARCOUNT[c.rarity]||3,spans=[];
@@ -979,12 +1026,13 @@ function doPull(n){
    document.getElementById("summonNewLabel").classList.toggle("hidden",!newFlags[i]);
    document.getElementById("summonName").textContent=c.name;
    document.getElementById("summonRole").textContent=c.en+" ／ "+c.element+" ／ "+c.group;
+   var pre=new Image(); pre.src=c.img;
    artImg.src=c.img;
    artWrap.className="summon-art-wrap art-"+c.rarity+" is-silhouette";
    artWrap.classList.remove("hidden");
    countEl.textContent=(i+1)+" / "+results.length+" 人目";
    nextBtn.classList.add("hidden");
-   later(revealChar,1000);
+   later(revealChar,1500);
  }
  function revealChar(){
    if(sRevealed)return; sRevealed=true;
@@ -998,7 +1046,7 @@ function doPull(n){
  summonSkipFn=function(){stopTimers();finish();};
  summonNextFn=function(){if(!sRevealed){stopTimers();revealChar();return;} stopTimers(); if(sIdx>=results.length-1){finish();}else{startChar(sIdx+1);}};
  ov.classList.remove("hidden");
- showStars();
+ showOpening();
 }
 var summonSkipFn=null,summonNextFn=null;
 /* ===== ログインボーナス ===== */
