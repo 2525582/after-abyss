@@ -824,6 +824,31 @@ body{background:radial-gradient(120% 60% at 50% -10%,#241a52 0%,rgba(36,26,82,0)
   .star-dia.lit,.star-dia.pink.lit{animation-duration:.2s}
 }
 
+/* ===== v18 公開画面でキャラ画像が消えるバグ修正 =====
+   原因: 旧CSS .summon.revealed .summon-img{transform:scale(1)}（詳細度0,3,0）が
+   v16の .summon-img{transform:rotateY(180deg)}（0,1,0）を上書きし、
+   カード(rotateY180)の中で画像だけ正面に戻って裏向きになり、
+   backface-visibility:hidden で画像が消えていた。公開後もrotateY(180)を維持する。 */
+.summon.silhouette-on .summon-img{transform:rotateY(180deg)}
+.summon.revealed .summon-img{
+  transform:rotateY(180deg) scale(1);
+  opacity:1;visibility:visible;filter:none;
+  transition:opacity .2s ease,filter .28s ease;
+}
+/* 重なりを明示: 光柱(-1)・オーラ(0)はカード(1)の後ろ、放射光/発光(z1)は
+   演出画面内で召喚ブロック(z4)の後ろ。画像を覆うのは一瞬のフラッシュだけ。 */
+.summon-pillar{z-index:-1}
+.summon-aura{z-index:0}
+.summon-card{position:relative;z-index:1}
+.summon.revealed .summon-pillar{opacity:.72}
+.reveal-rays.on{opacity:.7}
+/* フラッシュは公開切替(130ms)で最大になり、開始450msで完全消滅する */
+.summon-flash.go{animation:flashGo .45s ease-out forwards}
+@keyframes flashGo{0%{opacity:0;visibility:visible}29%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* シャインは細い帯だけを弱めに通し、全面を覆わない */
+.summon-shine::before{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0))}
+.summon-shine.go::before{animation-duration:.8s}
+
 </style>
 </head>
 <body>
@@ -2180,7 +2205,7 @@ function playReveal(results) {
   /* 前回の公開状態を完全に消し、画像は暗転したままにする */
   concealSummonImage();
   el("summon").classList.add("hidden");
-  el("summon").classList.remove("revealed", "quick", "flipped", "silhouette-on", "is-special");
+  el("summon").classList.remove("revealed", "quick", "flipped", "silhouette-on", "is-special", "punch");
   el("summonUnknown").classList.add("hidden");
   el("starZone").classList.add("hidden");
   el("vortexWrap").classList.add("hidden");
@@ -2293,7 +2318,7 @@ function showSummon(index) {
 
   /* 1) まず暗転を適用し、描画を確定させる（この時点では旧画像も見えない） */
   summon.classList.add("hidden");
-  summon.classList.remove("revealed", "quick", "flipped", "silhouette-on", "is-ssr", "is-ur", "is-special");
+  summon.classList.remove("revealed", "quick", "flipped", "silhouette-on", "is-ssr", "is-ur", "is-special", "punch");
   if (special) summon.classList.add("is-special");
   el("summonUnknown").classList.add("hidden"); /* ???はシルエット表示の瞬間だけ出す */
   revealState.silhouetteAt = 0;
@@ -2393,17 +2418,19 @@ function applyReveal(c, special) {
     /* シルエットから公開：filterを外す。画像自体は既に表示済みなのでチラ見えはない */
     img.classList.remove("is-concealed");
     img.style.opacity = "1";
-    img.style.filter = "brightness(1) saturate(1.06)";
+    img.style.visibility = "visible";
+    img.style.filter = "none"; /* シルエットfilterを完全解除（CSS側transformもrotateY維持） */
     summon.classList.add("revealed", "punch");
   } else {
     /* カード裏面から3Dフリップ。回転が始まってから表側を明るくする */
     SoundFX.flip();
+    img.style.filter = "none"; /* 表はまだ裏向き＋opacity 0なのでチラ見えしない */
+    img.style.visibility = "visible";
     summon.classList.add("flipped");
     setTimeout(function () {
       img.classList.remove("is-concealed");
       img.style.opacity = "1";
-      img.style.filter = "brightness(1) saturate(1.06)";
-    }, reducedMotion ? 40 : 210);
+    }, reducedMotion ? 40 : 180);
     summon.classList.add("revealed");
   }
   var shine = el("summonShine");
