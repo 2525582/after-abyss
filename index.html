@@ -587,6 +587,26 @@ button:focus-visible,summary:focus-visible{outline:3px solid #ffd7ee;outline-off
   .chip-ring{width:68px;height:68px}
 }
 
+/* v15 実機確認の修正：ボタン改行・文字コントラスト・拡大表示 */
+.pull-btn{gap:6px;padding:8px 4px}
+.pull-icon{width:40px;height:40px;flex:none}
+.pull-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.pull-main{font-size:20px;white-space:nowrap;letter-spacing:.02em}
+.pull-sub{font-size:13px;white-space:nowrap;color:#ffd7ea}
+.pull-ten .pull-sub{color:#cfeaff}
+.banner-chip .chip-name{font-size:14px;color:#e6ebff}
+.orb{opacity:.10}
+body{background:radial-gradient(120% 60% at 50% -10%,#241a52 0%,rgba(36,26,82,0) 60%),linear-gradient(170deg,#100c2a 0%,#0a0820 45%,#050914 100%)}
+.zoom{align-items:flex-start;overflow-y:auto}
+.zoom-card{max-height:92dvh;overflow-y:auto;margin:auto}
+.zoom-img{aspect-ratio:3/2.9}
+.reveal{z-index:80}
+@media (max-width:380px){
+  .pull-icon{width:34px;height:34px}
+  .pull-main{font-size:18px}
+  .pull-sub{font-size:12px}
+}
+
 </style>
 </head>
 <body>
